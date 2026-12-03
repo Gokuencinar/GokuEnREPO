@@ -1407,6 +1407,82 @@ Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/CC-On-Off/depiction.h
 Name: CC On & Off
 Sileodepiction: https://poomsmart.github.io/repo/sileodepictions/cconoff.json
 
+Package: com.gokuencinar.neara
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Depends: firmware (= 18.7.1), uikittools, com.gokuencinar.neara.nfcd-compatibility (= 1.0.0)
+Filename: tweaks/Neara/debs/Neara_1.0.0_iphoneos-arm64.deb
+Size: 567984
+MD5sum: 43a109f1c2e846de946a929b1e757153
+SHA1: 819957d97ea6d8973e6eec598a60620ba480d66e
+SHA256: 2b699c0d313a478ec6246b24ef005fadd216576e2c9933cf8047b8c48a0102ae
+Section: Utilities
+Name: Neara (Dopamine / Rootless)
+Author: GokuEn
+Maintainer: GokuEn
+Description: Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.7.1.
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.json
+Homepage: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
+Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/Neara/assets/icon.png
+
+Package: com.gokuencinar.neara
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Depends: firmware (= 18.7.1), uikittools, com.gokuencinar.neara.nfcd-compatibility (= 1.0.0)
+Filename: tweaks/Neara/debs/Neara_1.0.0_iphoneos-arm64e.deb
+Size: 567916
+MD5sum: 1acaa606aa7f056f2295a81b1113bba4
+SHA1: 3d1a33fd1798b35e6574d8c856c691359e2b01e9
+SHA256: 79621302061948388f7f022ef49d335417c68ce83066801d9cc7521e0dc898b9
+Section: Utilities
+Name: Neara (RootHide)
+Author: GokuEn
+Maintainer: GokuEn
+Description: Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.7.1.
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.json
+Homepage: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
+Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/Neara/assets/icon.png
+
+Package: com.gokuencinar.neara.nfcd-compatibility
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Depends: firmware (= 18.7.1), ellekit | mobilesubstrate
+Filename: tweaks/Neara/debs/NearaNFCDCompatibility_1.0.0_iphoneos-arm64e.deb
+Size: 133764
+MD5sum: 810fa01fb3d73d7489e1dae34f43da4c
+SHA1: c62c30568e9a75e5d1c7292d422992909656694d
+SHA256: ab396a48009ae2fa26d1756a679b66e2dd2d09164db715c248c592abb8f47a92
+Section: Development
+Name: Neara NFC Compatibility (RootHide)
+Author: GokuEn
+Maintainer: GokuEn
+Description: Companion authenticated NFC-A compatibility component required by Neara (iOS 18.7.1).
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.json
+Homepage: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
+Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/Neara/assets/icon.png
+
+Package: com.gokuencinar.neara.nfcd-compatibility
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Depends: firmware (= 18.7.1), ellekit | mobilesubstrate
+Filename: tweaks/Neara/debs/NearaNFCDCompatibility_1.0.0_iphoneos-arm64.deb
+Size: 133808
+MD5sum: 6912acc9dc6b2929c5a19123326e07a0
+SHA1: e22596cc7275e79e34765201349ad4c88262aa29
+SHA256: 023733e1f788b0639f2487d93285e251c748c6e639a68b47f5222dbf2ac660b5
+Section: Development
+Name: Neara NFC Compatibility (Dopamine / Rootless)
+Author: GokuEn
+Maintainer: GokuEn
+Description: Companion authenticated NFC-A compatibility component required by Neara (iOS 18.7.1).
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.json
+Homepage: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
+Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/Neara/assets/icon.png
+
 Package: arpoison
 Version: 0.7
 Architecture: iphoneos-arm64e
