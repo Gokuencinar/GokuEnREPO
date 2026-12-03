@@ -156,6 +156,46 @@ for block in blocks:
             rewritten = ["Name: PreferenceLoader (RootHide)" if line.startswith("Name:") else line for line in rewritten]
         block = "\n".join(rewritten)
 
+    if package in {"com.gokuencinar.neara", "com.gokuencinar.neara.nfcd-compatibility"}:
+        variants = {
+            "iphoneos-arm64": "Dopamine / Rootless",
+            "iphoneos-arm64e": "RootHide",
+        }
+        variant = variants.get(fields.get("Architecture"))
+        if variant is not None:
+            is_main = package == "com.gokuencinar.neara"
+            title = f"Neara ({variant})" if is_main else f"Neara NFC Compatibility ({variant})"
+            description = (
+                "Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.7.1."
+                if is_main
+                else "Companion authenticated NFC-A compatibility component required by Neara (iOS 18.7.1)."
+            )
+            rewritten = [
+                line
+                for line in block.splitlines()
+                if not line.startswith((
+                    "Name: ",
+                    "Author: ",
+                    "Maintainer: ",
+                    "Description: ",
+                    "Depiction: ",
+                    "SileoDepiction: ",
+                    "Homepage: ",
+                    "Icon: ",
+                ))
+            ]
+            rewritten.extend([
+                f"Name: {title}",
+                "Author: GokuEn",
+                "Maintainer: GokuEn",
+                f"Description: {description}",
+                "Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html",
+                "SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.json",
+                "Homepage: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html",
+                "Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/Neara/assets/icon.png",
+            ])
+            block = "\n".join(rewritten)
+
     out.append(block)
 
 path.write_text("\n\n".join(out) + ("\n" if out else ""))

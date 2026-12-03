@@ -77,6 +77,18 @@ NukeWireless 1.0.2 provides Wi-Fi and personal hotspot device management and Blu
 
 ➡️ **[NukeWireless details](tweaks/NukeWireless/depiction.html)**
 
+### 📱 Neara — NFC Reader, Cards &amp; Emulation
+
+Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.7.1.
+
+- Unified NDEF + Type 2 (NTAG / Ultralight) tag reading.
+- Saved-card library with swipe gestures to emulate or delete.
+- NDEF writer and saved-card NDEF editing.
+- Live language selector supporting 9 iOS languages (Español, English, Français, Deutsch, Italiano, Português, 日本語, 简体中文, 繁體中文).
+- Available for RootHide (`iphoneos-arm64e`) and Dopamine / Rootless (`iphoneos-arm64`).
+
+➡️ **[Neara details](tweaks/Neara/depiction.html)** · **[Changelog](tweaks/Neara/CHANGELOG.md)**
+
 ## ❤️ Support development
 
 If you enjoy my tweaks and would like to support their continued development, bug fixes and future projects:
