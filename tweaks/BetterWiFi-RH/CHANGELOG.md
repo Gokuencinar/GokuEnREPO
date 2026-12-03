@@ -4,7 +4,16 @@ Este archivo documenta las versiones de BetterWiFi RH publicadas actualmente en 
 
 **Descripción:** tweak para ampliar la información y las herramientas Wi‑Fi de iOS, con detalles de la red conectada, monitorización, diagnóstico, filtros e integración con Shuffle.
 
-**Compatibilidad actual:** RootHide iOS 16 (`iphoneos-arm64e`), Dopamine rootless iOS 15–18 (`iphoneos-arm64`) y rootful iOS 15–17 (`iphoneos-arm`).
+**Compatibilidad actual:** RootHide iOS 16 o posterior (`iphoneos-arm64e`), Dopamine rootless iOS 15–18 (`iphoneos-arm64`) y rootful iOS 15–17 (`iphoneos-arm`).
+
+## 1.3
+
+- Added a 30-second test for random Wi-Fi drops.
+- You can now save coverage walks, compare them by room and export them to Files.
+- Fixed empty channel results and made it clearer when you’re looking at an older scan.
+- Made the Wi-Fi list faster and cut down on extra scans.
+- Improved DNS and IPv4/IPv6 diagnostics, and fixed which access point is shown on mesh networks.
+- Disabled the 6 GHz filter on unsupported iPhones and removed the upper iOS limit for RootHide.
 
 ## 1.2~exp1
 

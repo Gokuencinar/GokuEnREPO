@@ -14,6 +14,15 @@ BetterWiFi RH adds extra Wi-Fi information and tools directly to the Wi-Fi secti
 - English and Spanish interface
 - No dedicated background daemon
 
+## What's new in 1.3
+
+- Added a 30-second test for random Wi-Fi drops.
+- You can now save coverage walks, compare them by room and export them to Files.
+- Fixed empty channel results and made it clearer when you’re looking at an older scan.
+- Made the Wi-Fi list faster and cut down on extra scans.
+- Improved DNS and IPv4/IPv6 diagnostics, and fixed which access point is shown on mesh networks.
+- Disabled the 6 GHz filter on unsupported iPhones and removed the upper iOS limit for RootHide.
+
 ## What's new in 1.2~exp1
 
 **Experimental public build.**
@@ -37,9 +46,9 @@ BetterWiFi RH adds extra Wi-Fi information and tools directly to the Wi-Fi secti
 
 ## Compatibility
 
-Version **1.2~exp1** is currently the public experimental build in three variants:
+Version **1.3** is available in three variants:
 
-- **RootHide:** iOS 16.x — `iphoneos-arm64e`
+- **RootHide:** iOS 16 or later — `iphoneos-arm64e`
 - **Dopamine rootless:** iOS 15–18 — `iphoneos-arm64`
 - **Rootful:** iOS 15–17 — `iphoneos-arm`
 
