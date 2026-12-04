@@ -27,7 +27,7 @@
       "views": [
         {
           "class": "DepictionMarkdownView",
-          "markdown": "### 1.0.3\n\n- Added iOS 16.3.1 (Dopamine / Rootless) NFC-A emulation support and lowered minimum requirement to iOS 16.0+.\n- Removed status messages when stopping an active emulation.\n\n### 1.0.1\n\n- Unified Neara and Neara NFC Compatibility into a single package (RootHide & Dopamine / Rootless).\n- Minimum iOS requirement set to iOS 18.x.\n\n### 1.0.0\n\n- Initial public release in GokuEnREPO (RootHide & Dopamine / Rootless).\n- Renamed Settings tab (`Ajustes`) with live selector for 9 iOS languages.\n- Unified reader, saved-card swipe gestures, NDEF editing, and credits updated to GokuEn."
+          "markdown": "### 1.0.4\n\n- Added universal runtime nfcd/libPN548_API discovery and decoupled HCE transport for iOS 16–18 (including iOS 17 support on jailbroken devices with daemon injection).\n\n### 1.0.3\n\n- Added iOS 16.3.1 (Dopamine / Rootless) NFC-A emulation support and lowered minimum requirement to iOS 16.0+.\n- Removed status messages when stopping an active emulation.\n\n### 1.0.1\n\n- Unified Neara and Neara NFC Compatibility into a single package (RootHide & Dopamine / Rootless).\n- Minimum iOS requirement set to iOS 18.x.\n\n### 1.0.0\n\n- Initial public release in GokuEnREPO (RootHide & Dopamine / Rootless).\n- Renamed Settings tab (`Ajustes`) with live selector for 9 iOS languages.\n- Unified reader, saved-card swipe gestures, NDEF editing, and credits updated to GokuEn."
         }
       ]
     }

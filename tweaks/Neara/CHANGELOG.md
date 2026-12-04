@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Added universal runtime nfcd/libPN548_API discovery and decoupled HCE transport for iOS 16–18 (including iOS 17 support on jailbroken devices with daemon injection).
+
 ## 1.0.3
 
 - Added iOS 16.3.1 (Dopamine / Rootless) NFC-A emulation support and lowered minimum iOS requirement to 16.0+.
