@@ -1408,17 +1408,17 @@ Name: CC On & Off
 Sileodepiction: https://poomsmart.github.io/repo/sileodepictions/cconoff.json
 
 Package: com.gokuencinar.neara
-Version: 1.0.3
+Version: 1.0.4
 Architecture: iphoneos-arm64e
 Depends: firmware (>= 16.0), uikittools, ellekit | mobilesubstrate
 Conflicts: com.gokuencinar.neara.nfcd-compatibility
 Replaces: com.gokuencinar.neara.nfcd-compatibility
 Provides: com.gokuencinar.neara.nfcd-compatibility
-Filename: tweaks/Neara/debs/Neara_1.0.3_iphoneos-arm64e.deb
-Size: 704688
-MD5sum: 7264d141695b926d1e99ad3b07189d3a
-SHA1: ead847a0f68369c4edaad9d34dff2b689820357f
-SHA256: 25b87ad83bf467a20191c1540e7e26c166481fad06fef1e05e929d695fc071d7
+Filename: tweaks/Neara/debs/Neara_1.0.4_iphoneos-arm64e.deb
+Size: 708526
+MD5sum: 974a61cfeee47a2c63ffe1c8e25f1d47
+SHA1: 06dfa732d6e7e8fd20b430428feb27fa04403626
+SHA256: 3e489433289358efc4bece058b0d4c5c3a7c287ccb962ae162cb3bab4f6f1065
 Section: Utilities
 Name: Neara (RootHide)
 Author: GokuEn
@@ -1430,17 +1430,17 @@ Homepage: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html
 Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/Neara/assets/icon.png
 
 Package: com.gokuencinar.neara
-Version: 1.0.3
+Version: 1.0.4
 Architecture: iphoneos-arm64
 Depends: firmware (>= 16.0), uikittools, ellekit | mobilesubstrate
 Conflicts: com.gokuencinar.neara.nfcd-compatibility
 Replaces: com.gokuencinar.neara.nfcd-compatibility
 Provides: com.gokuencinar.neara.nfcd-compatibility
-Filename: tweaks/Neara/debs/Neara_1.0.3_iphoneos-arm64.deb
-Size: 704766
-MD5sum: 9ef45e8a9ee2b4e04f79ec57547e4f73
-SHA1: e81dfd8d813b3431a85c754fbb8f04a5b84a7460
-SHA256: 7edd78bc7e0d2e8fb9c93a10fb870a02cf64fd144e141ec08516bebc27efd057
+Filename: tweaks/Neara/debs/Neara_1.0.4_iphoneos-arm64.deb
+Size: 708656
+MD5sum: fd569e7208b97b180ce471629836b7a4
+SHA1: 8456ccad0de97055f447cb9a9d049cb7e855e865
+SHA256: cb9b40790989c23dab1116a0da8aba7a72dd4d57020aab4addb99d1b2b68116a
 Section: Utilities
 Name: Neara (Dopamine / Rootless)
 Author: GokuEn
