@@ -1,6 +1,6 @@
 # Neara
 
-Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.x.
+Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 16+.
 
 - **RootHide (`iphoneos-arm64e`):** `com.gokuencinar.neara`
 - **Dopamine / Rootless (`iphoneos-arm64`):** `com.gokuencinar.neara`

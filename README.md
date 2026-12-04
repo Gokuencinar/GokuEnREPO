@@ -79,7 +79,7 @@ NukeWireless 1.0.2 provides Wi-Fi and personal hotspot device management and Blu
 
 ### 📱 Neara — NFC Reader, Cards &amp; Emulation
 
-Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.x.
+Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 16+.
 
 - Unified NDEF + Type 2 (NTAG / Ultralight) tag reading.
 - Saved-card library with swipe gestures to emulate or delete.

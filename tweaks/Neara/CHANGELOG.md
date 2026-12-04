@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Added iOS 16.3.1 (Dopamine / Rootless) NFC-A emulation support and lowered minimum iOS requirement to 16.0+.
+- Removed status messages when stopping an active emulation.
+
 ## 1.0.1
 
 - Unified Neara and Neara NFC Compatibility into a single tweak package (`com.gokuencinar.neara`).

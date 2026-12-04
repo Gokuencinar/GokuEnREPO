@@ -181,7 +181,7 @@ for block in blocks:
                 f"Name: Neara ({variant})",
                 "Author: GokuEn",
                 "Maintainer: GokuEn",
-                "Description: Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.x.",
+                "Description: Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 16+.",
                 "Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html",
                 "SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.json",
                 "Homepage: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html",
