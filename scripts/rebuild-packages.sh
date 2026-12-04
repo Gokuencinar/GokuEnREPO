@@ -156,20 +156,13 @@ for block in blocks:
             rewritten = ["Name: PreferenceLoader (RootHide)" if line.startswith("Name:") else line for line in rewritten]
         block = "\n".join(rewritten)
 
-    if package in {"com.gokuencinar.neara", "com.gokuencinar.neara.nfcd-compatibility"}:
+    if package == "com.gokuencinar.neara":
         variants = {
             "iphoneos-arm64": "Dopamine / Rootless",
             "iphoneos-arm64e": "RootHide",
         }
         variant = variants.get(fields.get("Architecture"))
         if variant is not None:
-            is_main = package == "com.gokuencinar.neara"
-            title = f"Neara ({variant})" if is_main else f"Neara NFC Compatibility ({variant})"
-            description = (
-                "Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.7.1."
-                if is_main
-                else "Companion authenticated NFC-A compatibility component required by Neara (iOS 18.7.1)."
-            )
             rewritten = [
                 line
                 for line in block.splitlines()
@@ -185,10 +178,10 @@ for block in blocks:
                 ))
             ]
             rewritten.extend([
-                f"Name: {title}",
+                f"Name: Neara ({variant})",
                 "Author: GokuEn",
                 "Maintainer: GokuEn",
-                f"Description: {description}",
+                "Description: Independent NFC reader, saved-card library, NDEF writer, and NFC-A emulation for iOS 18.x.",
                 "Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html",
                 "SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.json",
                 "Homepage: https://gokuencinar.github.io/GokuEnREPO/tweaks/Neara/depiction.html",

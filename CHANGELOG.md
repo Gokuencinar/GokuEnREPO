@@ -14,6 +14,6 @@ Historial de los paquetes publicados en este repositorio APT.
 - **AppFirewall:** 1.0.1
 - **BandLock:** 1.6.1
 - **BetterWiFi RH:** 0.3.11
-- **Neara:** 1.0.0
+- **Neara:** 1.0.1
 
 Para el detalle de cada versión, consulta el changelog específico de cada paquete. Cada entrada diferencia novedades, cambios y correcciones cuando existen datos históricos suficientes.
