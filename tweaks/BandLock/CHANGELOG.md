@@ -1,5 +1,12 @@
 # BandLock Changelog
 
+## 1.6.2
+
+- Improved SIM and scan safety, connection handling, and saved capture reliability.
+- On iOS 18, active scanning requires a verified previous network mode.
+
+---
+
 ## 1.6.1
 
 - Changed the Analyzer wording so it clearly describes signal strength instead of overall connection quality.

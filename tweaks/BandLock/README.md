@@ -4,17 +4,18 @@
 
 **BandLock Global** es la edición pública internacional de BandLock para **iOS 15–18**. Desde 1.0 se publica en tres variantes de jailbreak: **RootHide**, **Dopamine rootless** y **rootful clásico**.
 
-> Current version / Versión actual: **1.6.1** · RootHide: **iphoneos-arm64e** · Dopamine: **iphoneos-arm64** · Rootful: **iphoneos-arm**
+> Current version / Versión actual: **1.6.2** · RootHide: **iphoneos-arm64e** · Dopamine: **iphoneos-arm64** · Rootful: **iphoneos-arm**
 
 
 ## Español
 
 ### Interfaz
 
-BandLock se divide en tres pestañas. CoreTelephony/CommCenter se ejecuta dentro de un LaunchDaemon separado (`BandLockDaemon`) y la app se comunica con él por un socket Unix local. La interfaz no crea procesos mediante `posix_spawn`:
+BandLock se divide en cuatro pestañas. CoreTelephony/CommCenter se ejecuta dentro de un LaunchDaemon separado (`BandLockDaemon`) y la app se comunica con él por un socket Unix local. La interfaz no crea procesos mediante `posix_spawn`:
 
 - **Control** — estado del módem, red actual, banda servidora, modos Automático/Solo LTE/5G Auto/5G On/5G Only, selección independiente LTE y 5G NR, aplicar/restaurar y Field Test. El selector de idioma aparece arriba a la derecha junto al idioma actual.
-- **Países** — buscador con 160 países y territorios. Cada país muestra bandas LTE y 5G NR de referencia y su intersección con lo que reporta el módem del iPhone.
+- **Analizador** — mediciones de señal y capturas guardadas. En iOS 18, el barrido activo requiere un modo de red anterior verificado.
+- **Países** — buscador con referencias LTE/NR para 160 países y territorios. Cada país muestra bandas LTE y 5G NR de referencia y su intersección con lo que reporta el módem del iPhone.
 - **Ajustes** — configuración del módulo del Centro de Control (visibilidad de 2G/3G/4G/5G y modos 5G avanzados), seguida de versión actual, créditos, comprobación de actualizaciones, notas de versión, GokuEnREPO, glosario técnico y **Buy Me a Coffee**.
 
 ### Cómo funcionan los perfiles de país
@@ -41,7 +42,7 @@ Que una banda figure para un país no garantiza que todos los operadores la util
 - Botón **Gestionar frecuencias de <país>** en Control tras preparar un país; solo modifica la selección pendiente.
 - Intersección segura entre bandas del país y capacidades reales del iPhone.
 - Modos **Automático**, **Solo LTE / 4G**, **5G Auto**, **5G On** y **5G Only (SA)**.
-- Las selecciones pendientes LTE y NR se conservan al actualizar estado y entre reinicios de la app.
+- Las selecciones pendientes LTE y NR se conservan al actualizar estado y entre reinicios de la app; un cambio de línea puede invalidarlas.
 - La fila **Resultado** permanece vacía hasta pulsar explícitamente **Actualizar estado**.
 - Restauración de la selección anterior o de todas las bandas soportadas.
 - Verificación posterior mediante **CoreTelephony** y un reintento si CommCenter todavía devuelve el estado anterior.
@@ -62,26 +63,27 @@ El dataset no sustituye la información oficial de cada operador. El módem del 
 
 ### Compatibilidad y variantes
 
-- **RootHide:** iOS 15.0–17.0. iOS 17 support is **experimental**. The package remains `iphoneos-arm64e` as required by RootHide, while its binaries contain both arm64 and arm64e slices for older iOS 15 hardware.
+- **RootHide:** iOS 15.0–18.x where the installed RootHide version supports the device and firmware. iOS 17 and iOS 18 support are **experimental**. The package remains `iphoneos-arm64e` as required by RootHide, while its binaries contain both arm64 and arm64e slices for older iOS 15 hardware.
 - **Dopamine rootless:** iOS 15.0–18.x where the installed Dopamine version supports the device/firmware combination. iOS 17 and iOS 18 support are **experimental** and rely on community testing.
 - **Rootful:** iOS 15.x–16.x on supported classic/rootful jailbreaks.
 - Sileo
-- **RootHide**: `com.gokuencinar.bandlock` · `iphoneos-arm64e` · validado en iPhone XS con iOS 16.3.1.
+- **RootHide**: `com.gokuencinar.bandlock` · `iphoneos-arm64e` · validación histórica de versiones anteriores en iPhone XS con iOS 16.3.1.
 - **Dopamine rootless**: `com.gokuencinar.bandlock.dopamine` · `iphoneos-arm64` · binarios arm64 + arm64e.
 - **Rootful**: `com.gokuencinar.bandlock.rootful` · `iphoneos-arm` · binarios arm64, rutas clásicas `/Applications`, `/usr/libexec` y `/Library/LaunchDaemons`.
 - Las variantes declaran `Conflicts:` entre sí para impedir una instalación cruzada accidental.
 - App bundle: `com.gokuencinar.bandlock.app`
 - Control de bandas: LTE/4G y rutas de selección 5G NR cuando el módem las reporta como configurables. Los cambios NR dependen del hardware, operador y comportamiento privado de CoreTelephony.
-- La variante Dopamine ha pasado compilación, firma, validación de entitlements y estructura rootless en CI; la prueba física completa en un dispositivo con Dopamine normal queda pendiente.
+- Para 1.6.2, el código candidato se ha comprobado en un iPhone 11 Pro con iOS 18.7.1 y RootHide: recorridos de lectura, interfaz, Field Test y Centro de Control. Los cambios de modo/bandas, la recuperación y 5G no se han probado físicamente en esta ronda. No certifica el resto de dispositivos o jailbreaks ni la compilación exacta de publicación. Las tres variantes han superado la compilación, firma y verificación de paquete y ABI en CI; la compilación exacta de publicación no se ha instalado en un dispositivo.
 
 ## English
 
 ### Interface
 
-BandLock uses three main tabs. CoreTelephony/CommCenter runs inside a separate LaunchDaemon (`BandLockDaemon`) and communicates with the app through a local Unix socket. The UI does not create child processes with `posix_spawn`:
+BandLock uses four main tabs. CoreTelephony/CommCenter runs inside a separate LaunchDaemon (`BandLockDaemon`) and communicates with the app through a local Unix socket. The UI does not create child processes with `posix_spawn`:
 
 - **Control** — modem status, current network, serving band, Automatic/LTE-only/5G Auto/5G On/5G Only modes, independent LTE and 5G NR selections, apply/restore actions and Field Test. The language selector is shown at the top right beside the current language.
-- **Countries** — searchable list of 160 countries and territories with LTE and 5G NR reference bands and modem-supported intersections.
+- **Analyzer** — signal readings and saved captures. On iOS 18, active scanning requires a verified previous network mode.
+- **Countries** — searchable list with LTE/NR references for 160 countries and territories with LTE and 5G NR reference bands and modem-supported intersections.
 - **Settings** — Control Center configuration (2G/3G/4G/5G visibility and advanced 5G modes), followed by current version, credits, update checking, release notes, GokuEnREPO, technical glossary and **Buy Me a Coffee**.
 
 ### Country profiles
@@ -108,7 +110,7 @@ A band being listed for a country does not mean every carrier uses it or that it
 - **Manage frequencies for <country>** in Control after preparing a country; it only changes the pending selection.
 - Safe intersection of country bands with actual iPhone modem capabilities.
 - **Automatic**, **LTE / 4G only**, **5G Auto**, **5G On** and **5G Only (SA)** network modes.
-- Pending LTE/NR selections survive status refreshes and app restarts.
+- Pending LTE/NR selections survive status refreshes and app restarts; a cellular line change may invalidate them.
 - The **Result** row stays empty until **Refresh status** is explicitly tapped.
 - Restore previous selection or every modem-supported LTE band.
 - **CoreTelephony** write verification plus one retry when CommCenter still reports the previous state.
@@ -129,17 +131,17 @@ The dataset does not replace carrier-specific official information. The iPhone m
 
 ### Compatibility and variants
 
-- **RootHide:** iOS 15.0–17.0. iOS 17 support is **experimental**. The package remains `iphoneos-arm64e` as required by RootHide, while its binaries contain both arm64 and arm64e slices for older iOS 15 hardware.
+- **RootHide:** iOS 15.0–18.x where the installed RootHide version supports the device and firmware. iOS 17 and iOS 18 support are **experimental**. The package remains `iphoneos-arm64e` as required by RootHide, while its binaries contain both arm64 and arm64e slices for older iOS 15 hardware.
 - **Dopamine rootless:** iOS 15.0–18.x where the installed Dopamine version supports the device/firmware combination. iOS 17 and iOS 18 support are **experimental** and rely on community testing.
 - **Rootful:** iOS 15.x–16.x on supported classic/rootful jailbreaks.
 - Sileo
-- **RootHide**: `com.gokuencinar.bandlock` · `iphoneos-arm64e` · real-device validated on iPhone XS / iOS 16.3.1.
+- **RootHide**: `com.gokuencinar.bandlock` · `iphoneos-arm64e` · historical real-device validation of earlier releases on iPhone XS / iOS 16.3.1.
 - **Dopamine rootless**: `com.gokuencinar.bandlock.dopamine` · `iphoneos-arm64` · arm64 + arm64e binaries.
 - **Rootful**: `com.gokuencinar.bandlock.rootful` · `iphoneos-arm` · arm64 binaries with classic `/Applications`, `/usr/libexec`, and `/Library/LaunchDaemons` paths.
 - The three variants declare mutual `Conflicts:` to prevent accidental cross-installation.
 - App bundle: `com.gokuencinar.bandlock.app`
 - LTE/4G plus 5G NR selection paths where the modem reports configurable NR bands. NR behavior depends on hardware, carrier and private CoreTelephony behavior.
-- The Dopamine variant has passed CI compilation, signing, entitlement validation and rootless package-layout checks; complete physical validation on a normal Dopamine device is still pending.
+- For 1.6.2, the candidate code was checked on an iPhone 11 Pro running iOS 18.7.1 with RootHide: read-only status, UI navigation, Field Test and Control Center checks. Mode/band changes, recovery and 5G were not physically tested in this round. This does not certify other devices or jailbreaks or the exact publication build. All three variants passed CI compilation, signing, package and ABI verification; the exact publication build has not been installed on a device.
 
 ## Install / Instalación
 
