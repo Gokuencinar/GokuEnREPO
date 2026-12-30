@@ -43,16 +43,23 @@ def control_fields(package: Path) -> list[str]:
         fields.append("Description: " + DESCRIPTION)
         fields.append("Icon: " + ICON)
         fields.append("Depiction: " + DEPICTION)
+        if "Version: 1.0.3" in fields:
+            fields.append("SileoDepiction: " + DEPICTION.replace(".html", ".json"))
         if roothide:
             fields = ["Name: Better Settings (RootHide)" if line.startswith("Name:") else line for line in fields]
     elif package.name.startswith("preferenceloader_"):
         fields = [line for line in fields if not line.startswith("Description:")]
+        if "Version: 2.3.3+zbetter4" in fields:
+            fields = [line for line in fields if not line.startswith(("Depiction: ", "SileoDepiction: "))]
+            url = DEPICTION.replace("/depiction.html", "/PreferenceLoader/depiction.html")
+            fields += ["Depiction: " + url, "SileoDepiction: " + url.replace(".html", ".json")]
         if roothide:
             fields = ["Name: PreferenceLoader (RootHide)" if line.startswith("Name:") else line for line in fields]
     fields += [
         "Filename: " + package.relative_to(ROOT).as_posix(),
         "Size: " + str(len(blob)),
         "MD5sum: " + hashlib.md5(blob).hexdigest(),
+        "SHA1: " + hashlib.sha1(blob).hexdigest(),
         "SHA256: " + hashlib.sha256(blob).hexdigest(),
     ]
     return fields

@@ -1,0 +1,27 @@
+{
+  "class": "DepictionTabView",
+  "minVersion": "0.4",
+  "tintColor": "#00BFFF",
+  "tabs": [
+    {
+      "class": "DepictionStackView",
+      "tabname": "Details",
+      "views": [
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Available for RootHide, Dopamine / Rootless and Rootful.\n\nPreferenceLoader is licensed under the GNU LGPL v3. [Corresponding source and license notices](https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/BetterSettings/sources/BetterPreferenceLoader-2.3.3%2Bzbetter4-source.zip)."
+        }
+      ]
+    },
+    {
+      "class": "DepictionStackView",
+      "tabname": "Changes",
+      "views": [
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "### 2.3.3+zbetter4\n\n- Fixed minor bugs."
+        }
+      ]
+    }
+  ]
+}

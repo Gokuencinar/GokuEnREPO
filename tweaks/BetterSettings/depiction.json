@@ -1,0 +1,27 @@
+{
+  "class": "DepictionTabView",
+  "minVersion": "0.4",
+  "tintColor": "#00BFFF",
+  "tabs": [
+    {
+      "class": "DepictionStackView",
+      "tabname": "Details",
+      "views": [
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "A convenient way to organize your tweaks, just like Shuffle did on earlier versions of iOS.\n\nAvailable for RootHide, Dopamine / Rootless and Rootful."
+        }
+      ]
+    },
+    {
+      "class": "DepictionStackView",
+      "tabname": "Changes",
+      "views": [
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "### 1.0.3\n\n- Fixed minor bugs."
+        }
+      ]
+    }
+  ]
+}

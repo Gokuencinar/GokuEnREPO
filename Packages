@@ -909,6 +909,126 @@ Section: System
 Author: Dustin Howett <dustin@howett.net>
 Name: PreferenceLoader
 
+Package: com.gokuencinar.bettersettings
+Name: Better Settings
+Maintainer: Gokuencinar
+Author: Gokuencinar
+Section: Tweaks
+Depends: firmware (>= 16.0), firmware (<< 19.0), preferenceloader (>= 2.2.8), firmware (<< 18.0) | preferenceloader (>= 2.3.3+zbetter2), ellekit | mobilesubstrate
+Conflicts: com.gokuencinar.cossettings18
+Replaces: com.gokuencinar.cossettings18
+Architecture: iphoneos-arm
+Version: 1.0.3
+Installed-Size: 564
+Description: A convenient way to organize your tweaks, just like Shuffle did on earlier versions of iOS.
+Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/BetterSettings/assets/icon.png
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/depiction.json
+Filename: tweaks/BetterSettings/debs/com.gokuencinar.bettersettings_1.0.3_iphoneos-arm.deb
+Size: 99326
+MD5sum: 2cffd85fc0bfd8bcfe8de6e0120b638a
+SHA1: a582b2f650dfcc87c6b93107cd26497b4bfaff7d
+SHA256: 7945eb1ef7b85cc2037ce376c17619f42204f650db66bc05e37a65952c9bf729
+
+Package: com.gokuencinar.bettersettings
+Name: Better Settings
+Maintainer: Gokuencinar
+Author: Gokuencinar
+Section: Tweaks
+Depends: firmware (>= 16.0), firmware (<< 19.0), preferenceloader (>= 2.2.8), firmware (<< 18.0) | preferenceloader (>= 2.3.3+zbetter2), ellekit | mobilesubstrate
+Conflicts: com.gokuencinar.cossettings18
+Replaces: com.gokuencinar.cossettings18
+Architecture: iphoneos-arm64
+Version: 1.0.3
+Installed-Size: 564
+Description: A convenient way to organize your tweaks, just like Shuffle did on earlier versions of iOS.
+Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/BetterSettings/assets/icon.png
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/depiction.json
+Filename: tweaks/BetterSettings/debs/com.gokuencinar.bettersettings_1.0.3_iphoneos-arm64.deb
+Size: 99344
+MD5sum: 6acdcf989c0f1ecc8efa7d9c08ddf4bf
+SHA1: 1b3a84c469104a1aba4de9ebb2fd486cb7bf65ad
+SHA256: 4491952b49c80621928728303d143bb0d7a0dd53195692e95b426acd00086cb1
+
+Package: com.gokuencinar.bettersettings
+Name: Better Settings (RootHide)
+Maintainer: Gokuencinar
+Author: Gokuencinar
+Section: Tweaks
+Depends: firmware (>= 16.0), firmware (<< 19.0), preferenceloader (>= 2.2.8), firmware (<< 18.0) | preferenceloader (>= 2.3.3+zbetter2), ellekit | mobilesubstrate
+Conflicts: com.gokuencinar.cossettings18
+Replaces: com.gokuencinar.cossettings18
+Architecture: iphoneos-arm64e
+Version: 1.0.3
+Installed-Size: 564
+Description: A convenient way to organize your tweaks, just like Shuffle did on earlier versions of iOS.
+Icon: https://raw.githubusercontent.com/Gokuencinar/GokuEnREPO/main/tweaks/BetterSettings/assets/icon.png
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/depiction.json
+Filename: tweaks/BetterSettings/debs/com.gokuencinar.bettersettings_1.0.3_iphoneos-arm64e.deb
+Size: 99234
+MD5sum: 184206162df1b953825849b2337137d5
+SHA1: b3f79b6d9c86e9d54b9690118c5956396649a6c5
+SHA256: f7a03e38b23541a58f12f677e0f0d766a9d7f148c728a747439c902b20138fc2
+
+Package: preferenceloader
+Name: PreferenceLoader
+Maintainer: Dhinak G <dhinak@dhinak.net>
+Author: Dustin Howett <dustin@howett.net>
+Section: System
+Depends: mobilesubstrate, firmware (>= 15.0)
+Conflicts: preferenceloader-legacy
+Replaces: preferenceloader-legacy
+Architecture: iphoneos-arm
+Version: 2.3.3+zbetter4
+Installed-Size: 480
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/PreferenceLoader/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/PreferenceLoader/depiction.json
+Filename: tweaks/BetterSettings/debs/preferenceloader_2.3.3+zbetter4_iphoneos-arm.deb
+Size: 34114
+MD5sum: 0daee213c2dd1850eab8a59ddaf2c032
+SHA1: e31b2e5c216c7c69e53c4f33c678698480a2d981
+SHA256: aa4ddc63c0bd1ec3433caf6dad49c44cfedc1746ad8388913407b31155cf269f
+
+Package: preferenceloader
+Name: PreferenceLoader
+Maintainer: Dhinak G <dhinak@dhinak.net>
+Author: Dustin Howett <dustin@howett.net>
+Section: System
+Depends: mobilesubstrate, firmware (>= 15.0)
+Conflicts: preferenceloader-legacy
+Replaces: preferenceloader-legacy
+Architecture: iphoneos-arm64
+Version: 2.3.3+zbetter4
+Installed-Size: 480
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/PreferenceLoader/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/PreferenceLoader/depiction.json
+Filename: tweaks/BetterSettings/debs/preferenceloader_2.3.3+zbetter4_iphoneos-arm64.deb
+Size: 33854
+MD5sum: 67b45d90851f75b95051356e10cce1f0
+SHA1: 93072ef32826c9b3226f9a2c2e4a61b1f4d23f5a
+SHA256: b4d5372c19c11fc782b288f3160112392310d0ed595e76d36bdd6202e096404c
+
+Package: preferenceloader
+Name: PreferenceLoader (RootHide)
+Maintainer: Dhinak G <dhinak@dhinak.net>
+Author: Dustin Howett <dustin@howett.net>
+Section: System
+Depends: mobilesubstrate, firmware (>= 15.0)
+Conflicts: preferenceloader-legacy
+Replaces: preferenceloader-legacy
+Architecture: iphoneos-arm64e
+Version: 2.3.3+zbetter4
+Installed-Size: 480
+Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/PreferenceLoader/depiction.html
+SileoDepiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/BetterSettings/PreferenceLoader/depiction.json
+Filename: tweaks/BetterSettings/debs/preferenceloader_2.3.3+zbetter4_iphoneos-arm64e.deb
+Size: 33740
+MD5sum: 8b87c105daada445e3ab7d14ab14e70c
+SHA1: 7bcb8335b9934791f66e6267ed8885ba043e9935
+SHA256: 38e9ff9545b79d72a409982ca98ef2ebb04fd125d9e75415731813bc1c141fd4
+
 Package: com.betterwifirh.tweak.dopamine
 Version: 0.3.15
 Architecture: iphoneos-arm64
