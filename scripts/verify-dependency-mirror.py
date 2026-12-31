@@ -125,6 +125,7 @@ for source in sources:
 if '--index' in sys.argv:
     raw = (ROOT/'Packages').read_bytes()
     assert gzip.decompress((ROOT/'Packages.gz').read_bytes()) == raw
+    assert subprocess.check_output(['zstd', '-qdc', str(ROOT/'Packages.zst')]) == raw
     index = [fields(block) for block in raw.decode('utf-8').split('\n\n') if block.strip()]
     for item in entries:
         original = item['fields']

@@ -203,3 +203,4 @@ path.write_text("\n\n".join(out) + ("\n" if out else ""))
 PY
 
 gzip -9 -c Packages > Packages.gz
+zstd -19 -q -f Packages -o Packages.zst

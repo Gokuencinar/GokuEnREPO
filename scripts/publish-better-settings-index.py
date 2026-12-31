@@ -4,6 +4,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import io
+import subprocess
 import tarfile
 from pathlib import Path
 
@@ -77,9 +78,16 @@ stanzas = [
 ]
 packages = sorted(PACKAGE_DIR.glob("*.deb"))
 stanzas += ["\n".join(control_fields(package)) for package in packages]
-result = "\n\n".join(stanzas) + "\n"
-index_path.write_text(result, encoding="utf-8", newline="\n")
+result = ("\n\n".join(stanzas) + "\n").encode("utf-8")
+compressed = subprocess.run(
+    ["zstd", "-19", "-q", "-c", "--stream-size", str(len(result))],
+    input=result,
+    stdout=subprocess.PIPE,
+    check=True,
+).stdout
+index_path.write_bytes(result)
 with (ROOT / "Packages.gz").open("wb") as stream:
     with gzip.GzipFile(filename="", mode="wb", compresslevel=9, mtime=0, fileobj=stream) as gz:
-        gz.write(result.encode("utf-8"))
-print("Updated Packages / Packages.gz with", len(packages), "Better Settings packages")
+        gz.write(result)
+(ROOT / "Packages.zst").write_bytes(compressed)
+print("Updated Packages, Packages.gz and Packages.zst with", len(packages), "Better Settings packages")
