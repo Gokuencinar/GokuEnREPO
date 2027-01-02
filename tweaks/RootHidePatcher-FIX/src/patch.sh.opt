@@ -1,0 +1,607 @@
+#!/bin/bash
+
+set -e
+shopt -s dotglob
+
+LDID="ldid -Hsha256"
+ECHO="echo -e"
+FIND="find"
+SED="sed"
+
+if [ "$(sw_vers -productName 2>/dev/null || true)" == "macOS" ]; then
+    export TMPDIR=$(dirname "$1")
+    LOG() { $ECHO "$@\n"; }
+    SED="gsed"
+    FIND="gfind"
+    IS_MACOS=1
+else
+    LOG() { return; }
+    #LOG() { $ECHO "$@\n"; }
+    export TMPDIR=/var/mobile/RootHidePatcher
+    IS_MACOS=0
+fi
+
+LOG "TMPDIR=$TMPDIR"
+
+if [ "$(whoami)" != "root" ]; then
+    $ECHO "Please run as root user (sudo)."
+    exit 1
+fi
+
+if ! type dpkg-deb >/dev/null 2>&1; then
+    $ECHO "Please install dpkg-deb."
+    exit 1
+fi
+
+if ! type file >/dev/null 2>&1; then
+    $ECHO "Please install file."
+    exit 1
+fi
+
+if ! type awk >/dev/null 2>&1; then
+    $ECHO "Please install awk."
+    exit 1
+fi
+
+if ! ldid 2>&1 | grep -q procursus; then
+    $ECHO "Please install Procursus ldid."
+    exit 1
+fi
+
+if [ -z "$1" ]; then
+    $ECHO "Usage: $0 /path/to/deb [/path/to/output] [DynamicPatches|AutoPatches]"
+    exit 1
+fi
+
+if ! file "$1" | grep -q "Debian binary package" ; then
+    $ECHO "*** Not a valid package!"
+    exit 1
+fi
+
+SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+RPATH_DEDUP="$SCRIPT_DIR/rpath_dedup.awk"
+ENTITLEMENTS="$SCRIPT_DIR/roothide.entitlements"
+if [ ! -r "$RPATH_DEDUP" ]; then
+    $ECHO "*** Missing rpath_dedup helper: $RPATH_DEDUP"
+    exit 1
+fi
+
+# Parallel worker count (bounded to 1..6 to stay friendly on device memory)
+JOBS="${RH_PATCHER_JOBS:-}"
+if [ -z "$JOBS" ]; then
+    JOBS=$(sysctl -n hw.activecpu 2>/dev/null || nproc 2>/dev/null || echo 4)
+fi
+case "$JOBS" in
+    ''|*[!0-9]*) JOBS=4 ;;
+esac
+if [ "$JOBS" -lt 1 ]; then JOBS=1; fi
+if [ "$JOBS" -gt 6 ]; then JOBS=6; fi
+
+ZSTD_LEVEL="${RH_PATCHER_ZSTD_LEVEL:-3}"
+WARN_FIXEDPATHS="${RH_PATCHER_WARN_FIXEDPATHS:-0}"
+
+repack_deb() {
+    local src_dir="$1" dst_deb="$2"
+    if dpkg-deb --help 2>&1 | grep -q -- "--threads-max"; then
+        dpkg-deb -Zzstd "-z$ZSTD_LEVEL" "--threads-max=$JOBS" -b "$src_dir" "$dst_deb"
+    else
+        dpkg-deb -Zzstd -b "$src_dir" "$dst_deb"
+    fi
+}
+
+$ECHO "creating workspace..."
+debfname="${1##*/}"
+TEMPDIR_OLD=$(mktemp -d "$TMPDIR/$debfname.old.XXXXXX")
+TEMPDIR_NEW=$(mktemp -d "$TMPDIR/$debfname.new.XXXXXX")
+chmod 0755 "$TEMPDIR_OLD" "$TEMPDIR_NEW"
+
+if [ ! -d "$TEMPDIR_OLD" ] || [ ! -d "$TEMPDIR_NEW" ]; then
+    $ECHO "*** Creating temporary directories failed!\n"
+    exit 1
+fi
+
+cleanup_temps() {
+    rm -rf "$TEMPDIR_OLD" "$TEMPDIR_NEW"
+}
+
+### Real script start
+
+dpkg-deb -R "$1" "$TEMPDIR_OLD"
+
+chmod -R 755 "$TEMPDIR_OLD"/DEBIAN
+chmod 644 "$TEMPDIR_OLD"/DEBIAN/control
+
+# Parse control metadata in pure Bash (0 external spawns)
+DEB_PACKAGE=""
+DEB_VERSION=""
+DEB_ARCH=""
+DEB_MAINTAINER=""
+while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    case "$line" in
+        Package:*)
+            if [ -z "$DEB_PACKAGE" ]; then
+                val="${line#Package:}"
+                val="${val#"${val%%[![:space:]]*}"}"
+                DEB_PACKAGE="${val%% *}"
+            fi
+            ;;
+        Version:*)
+            if [ -z "$DEB_VERSION" ]; then
+                val="${line#Version:}"
+                val="${val#"${val%%[![:space:]]*}"}"
+                DEB_VERSION="${val%% *}"
+            fi
+            ;;
+        Architecture:*)
+            if [ -z "$DEB_ARCH" ]; then
+                val="${line#Architecture:}"
+                val="${val#"${val%%[![:space:]]*}"}"
+                DEB_ARCH="${val%% *}"
+            fi
+            ;;
+        Maintainer:*)
+            if [ -z "$DEB_MAINTAINER" ]; then
+                val="${line#Maintainer:}"
+                DEB_MAINTAINER="${val#"${val%%[![:space:]]*}"}"
+            fi
+            ;;
+    esac
+done < "$TEMPDIR_OLD"/DEBIAN/control
+
+INCOMPATIBLE_PACKAGES=("xinam1ne" "xinamine" "legizmo" "vnodebypass" "voicechangerx-rootless" "appsyncunified" "choicy" "com.tigisoftware.filza" "sileo" "zebra" "com.opa334.ccsupport" "ws.hbang.common" "libsandy" "preferenceloader" "newterm3" "altlist")
+
+# not tweaks
+if [[ "$DEB_PACKAGE" == "ellekit" || "$DEB_PACKAGE" == "oldabi" ]] || [ "$DEB_MAINTAINER" == "Procursus Team <support@procurs.us>" ]; then
+    $ECHO "*** Not a tweak package!\ncontact @RootHideDev to update it.\n\nskipping and exiting cleanly."
+    cleanup_temps
+    exit 1
+else
+    for substring in "${INCOMPATIBLE_PACKAGES[@]}"; do
+        case "$DEB_PACKAGE" in
+            *"$substring"*)
+                $ECHO "*** This package is not compatible, please contact its developer to update it.\n\nskipping and exiting cleanly."
+                cleanup_temps
+                exit 1
+                ;;
+        esac
+    done
+fi
+
+OUTPUT_PATH="$TMPDIR/${DEB_PACKAGE}_${DEB_VERSION}_iphoneos-arm64e.deb"
+if [ -n "$2" ]; then OUTPUT_PATH="$2"; fi
+
+I_N_T() {
+    if ! install_name_tool "$@" ; then
+        ldid -s "${!#}"
+        install_name_tool "$@"
+        return $?
+    fi
+    return 0
+}
+
+# Per-slice LC_RPATH deduplication. Skips rewriting completely when no duplicates exist.
+dedup_rpaths() {
+    local temporary rc=0
+    temporary="$1.rpath.$$"
+    RH_RPATH_INPUT="$1" RH_RPATH_OUTPUT="$temporary" LC_ALL=C awk -f "$RPATH_DEDUP" || rc=$?
+    if [ "$rc" -eq 0 ]; then
+        rm -f "$temporary"
+        return 0
+    elif [ "$rc" -eq 2 ]; then
+        if ! cat "$temporary" > "$1"; then
+            rm -f "$temporary"
+            return 1
+        fi
+        rm -f "$temporary"
+        return 0
+    else
+        rm -f "$temporary"
+        return 1
+    fi
+}
+
+# Properly quoted exclusions (prevents shell glob expansion against /icon.png or AppIcon*.png)
+exclude_files=(
+    ! -path "*.lproj/*"
+    ! -path "*.png"
+    ! -path "*.gif"
+    ! -path "*.jpg"
+    ! -path "*.jpeg"
+    ! -path "*.svg"
+    ! -path "*.strings"
+    ! -path "*.js"
+    ! -path "*.py"
+    ! -path "*.h"
+    ! -path "*.json"
+    ! -path "*.txt"
+    ! -path "*.xml"
+    ! -path "*.car"
+    ! -path "*.nib"
+    ! -path "*.ttf"
+    ! -path "*.otf"
+    ! -path "*.woff"
+    ! -path "*.woff2"
+    ! -path "*.mp3"
+    ! -path "*.m4a"
+    ! -path "*.m4r"
+    ! -path "*.wav"
+    ! -path "*.caf"
+    ! -path "*.aiff"
+    ! -path "*.mp4"
+    ! -path "*.mov"
+    ! -path "*.webp"
+    ! -path "*.pdf"
+    ! -path "*.icns"
+    ! -path "*.mom"
+    ! -path "*.omo"
+    ! -path "*.metallib"
+    ! -path "*.metal"
+    \( ! -path "*.lua" -o -name "EQE.lua" \)
+)
+
+# Wait helper for bounded parallel worker pool
+wait_for_slot() {
+    local -n _pids=$1
+    local pid rc
+    while [ "${#_pids[@]}" -ge "$JOBS" ]; do
+        pid="${_pids[0]}"
+        _pids=("${_pids[@]:1}")
+        rc=0
+        wait "$pid" || rc=$?
+        if [ "$rc" -ne 0 ]; then
+            POOL_FAILED=1
+        fi
+    done
+}
+
+wait_all_workers() {
+    local -n _pids=$1
+    local pid rc
+    for pid in "${_pids[@]}"; do
+        rc=0
+        wait "$pid" || rc=$?
+        if [ "$rc" -ne 0 ]; then
+            POOL_FAILED=1
+        fi
+    done
+    _pids=()
+}
+
+patch_derootifier_macho() {
+    local file="$1" fpath="$2" ftype="$3"
+    local otool_out kind val line
+    local change_args=()
+    local has_usr_lib=0 has_jb_usr_lib=0 has_fw=0 has_jb_fw=0
+
+    otool_out=$(otool -l "$file")
+    while IFS=$'\t' read -r kind val; do
+        if [ "$kind" = "L" ]; then
+            if [[ "$val" == /usr/lib/* ]]; then
+                change_args+=(-change "$val" "@rpath/${val#/usr/lib/}")
+            elif [[ "$val" == /Library/Frameworks/* ]]; then
+                change_args+=(-change "$val" "@rpath/${val#/Library/Frameworks/}")
+            fi
+        elif [ "$kind" = "R" ]; then
+            case "$val" in
+                /usr/lib) has_usr_lib=1 ;;
+                @loader_path/.jbroot/usr/lib) has_jb_usr_lib=1 ;;
+                /Library/Frameworks) has_fw=1 ;;
+                @loader_path/.jbroot/Library/Frameworks) has_jb_fw=1 ;;
+            esac
+        fi
+    done < <(printf '%s\n' "$otool_out" | awk '
+        /^[^ ]/ { cmd="" }
+        $1 == "cmd" { cmd=$2 }
+        cmd == "LC_RPATH" && $1 == "path" {
+            p=$0; sub(/^ *path /, "", p); sub(/ \(offset [0-9]+\)$/, "", p)
+            if (!seenR[p]++) print "R\t" p
+        }
+        (cmd == "LC_LOAD_DYLIB" || cmd == "LC_LOAD_WEAK_DYLIB" || cmd == "LC_REEXPORT_DYLIB" || cmd == "LC_LAZY_LOAD_DYLIB" || cmd == "LC_LOAD_UPWARD_DYLIB") && $1 == "name" {
+            p=$0; sub(/^ *name /, "", p); sub(/ \(offset [0-9]+\)$/, "", p)
+            if (!seenL[p]++) print "L\t" p
+        }
+    ')
+
+    if [ "$has_usr_lib" -eq 0 ]; then change_args+=(-add_rpath "/usr/lib"); fi
+    if [ "$has_jb_usr_lib" -eq 0 ]; then change_args+=(-add_rpath "@loader_path/.jbroot/usr/lib"); fi
+    if [ "$has_fw" -eq 0 ]; then change_args+=(-add_rpath "/Library/Frameworks"); fi
+    if [ "$has_jb_fw" -eq 0 ]; then change_args+=(-add_rpath "@loader_path/.jbroot/Library/Frameworks"); fi
+
+    if [ "${#change_args[@]}" -gt 0 ]; then
+        I_N_T "${change_args[@]}" "$file" >/dev/null
+    fi
+
+    dedup_rpaths "$file"
+    if [[ "$ftype" == *executable* ]]; then
+        $LDID -M "-S$ENTITLEMENTS" "$file"
+    else
+        $LDID -S "$file"
+    fi
+    $ECHO "=> $fpath\npatch...resign...~ok."
+}
+
+### Derootifier Script ##################################
+Derootifier() {
+    mv -f "$TEMPDIR_OLD"/* "$TEMPDIR_NEW"/
+
+    local files_list="$TEMPDIR_OLD/._files_list"
+    "$FIND" "$TEMPDIR_NEW" -type f -size +0c "${exclude_files[@]}" > "$files_list"
+
+    local FILES=() FTYPES=()
+    mapfile -t FILES < "$files_list"
+    if [ "${#FILES[@]}" -gt 0 ]; then
+        mapfile -t FTYPES < <(file -b -f "$files_list")
+        if [ "${#FTYPES[@]}" -ne "${#FILES[@]}" ]; then
+            FTYPES=()
+            for file in "${FILES[@]}"; do
+                FTYPES+=("$(file -b "$file")")
+            done
+        fi
+    fi
+
+    local pids=() i file fpath ftype
+    POOL_FAILED=0
+    for i in "${!FILES[@]}"; do
+        file="${FILES[$i]}"
+        ftype="${FTYPES[$i]}"
+        if [[ "$ftype" == *Mach-O* ]]; then
+            fpath="${file#"$TEMPDIR_NEW"}"
+            wait_for_slot pids
+            patch_derootifier_macho "$file" "$fpath" "$ftype" &
+            pids+=($!)
+        fi
+    done
+    wait_all_workers pids
+    if [ "$POOL_FAILED" -ne 0 ]; then
+        cleanup_temps
+        exit 1
+    fi
+
+    $SED -i -e '/^$/d' -e 's|iphoneos-arm|iphoneos-arm64e|g' "$TEMPDIR_NEW"/DEBIAN/control
+
+    "$FIND" "$TEMPDIR_NEW" -name ".DS_Store" -delete
+    repack_deb "$TEMPDIR_NEW" "$OUTPUT_PATH"
+    chown 501:501 "$OUTPUT_PATH"
+
+    ### Real script end
+
+    $ECHO "\nfinished. cleaning up..."
+
+    if [ "$IS_MACOS" -eq 0 ]; then
+        cleanup_temps
+        rm -f "$1"
+    fi
+}
+####################################################################
+
+if [ "$DEB_ARCH" == "iphoneos-arm" ] && [ -z "$3" ]; then
+    Derootifier "$@"
+    exit 0
+elif [ "$DEB_ARCH" == "iphoneos-arm" ]; then
+    $ECHO "$DEB_ARCH\n*** It's a rootful package, you can try the first option [Directly Convert Simple Tweaks]\n\nskipping and exiting cleanly."
+    cleanup_temps
+    exit 1
+elif [ "$DEB_ARCH" != "iphoneos-arm64" ]; then
+    $ECHO "$DEB_ARCH\n*** Not a rootless package!\n\nskipping and exiting cleanly."
+    cleanup_temps
+    exit 1
+fi
+
+mv -f "$TEMPDIR_OLD"/DEBIAN "$TEMPDIR_NEW"/
+
+if [ -d "$TEMPDIR_OLD/var/jb" ]; then
+    subitemcount=$(ls -A "$TEMPDIR_OLD/var/jb")
+    if [ -n "$subitemcount" ]; then mv -f "$TEMPDIR_OLD"/var/jb/* "$TEMPDIR_NEW"/ ; fi
+    rmdir "$TEMPDIR_OLD"/var/jb
+fi
+rmdir "$TEMPDIR_OLD"/var >/dev/null 2>&1 || true
+rootfsfiles=$(ls "$TEMPDIR_OLD" 2>/dev/null || true)
+if [ -n "$rootfsfiles" ]; then
+    mkdir "$TEMPDIR_NEW"/rootfs
+    mv -f "$TEMPDIR_OLD"/* "$TEMPDIR_NEW"/rootfs/
+fi
+# some packages have both /var/jb/var/xxx and /var/xxx, same file same name
+if [ -n "$3" ]; then
+    mkdir -p "$TEMPDIR_OLD"/pkgmirror
+    cp -a "$TEMPDIR_NEW"/. "$TEMPDIR_OLD"/pkgmirror/
+    mv "$TEMPDIR_OLD"/pkgmirror/DEBIAN "$TEMPDIR_OLD"/pkgmirror/DEBIAN."$DEB_PACKAGE"
+    mkdir -p "$TEMPDIR_NEW"/var/mobile/Library
+    mv "$TEMPDIR_OLD"/pkgmirror "$TEMPDIR_NEW"/var/mobile/Library/
+fi
+
+patch_rootless_macho() {
+    local file="$1" fpath="$2" ftype="$3" mode="$4"
+    local otool_out kind val newp fixedpaths=""
+    local int_args=()
+
+    otool_out=$(otool -l "$file")
+    while IFS=$'\t' read -r kind val; do
+        if [[ "$val" == /var/jb/* ]]; then
+            newp="${val/\/var\/jb\//@loader_path\/.jbroot\/}"
+            if [ "$kind" = "R" ]; then
+                LOG "change rpath" "$val" "$newp"
+                int_args+=(-rpath "$val" "$newp")
+            else
+                LOG "change library" "$val" "$newp"
+                int_args+=(-change "$val" "$newp")
+            fi
+        fi
+    done < <(printf '%s\n' "$otool_out" | awk '
+        /^[^ ]/ { cmd="" }
+        $1 == "cmd" { cmd=$2 }
+        cmd == "LC_RPATH" && $1 == "path" {
+            p=$0; sub(/^ *path /, "", p); sub(/ \(offset [0-9]+\)$/, "", p)
+            if (!seenR[p]++) print "R\t" p
+        }
+        (cmd == "LC_LOAD_DYLIB" || cmd == "LC_LOAD_WEAK_DYLIB" || cmd == "LC_REEXPORT_DYLIB" || cmd == "LC_LAZY_LOAD_DYLIB" || cmd == "LC_LOAD_UPWARD_DYLIB") && $1 == "name" {
+            p=$0; sub(/^ *name /, "", p); sub(/ \(offset [0-9]+\)$/, "", p)
+            if (!seenL[p]++) print "L\t" p
+        }
+    ')
+
+    if [ "${#int_args[@]}" -gt 0 ]; then
+        I_N_T "${int_args[@]}" "$file"
+    fi
+
+    dedup_rpaths "$file"
+    if [[ "$ftype" == *executable* ]]; then
+        $LDID -M "-S$ENTITLEMENTS" "$file"
+    else
+        $LDID -S "$file"
+    fi
+
+    if [ "$mode" == "AutoPatches" ]; then
+        ln -s /usr/lib/DynamicPatches/AutoPatches.dylib "$file".roothidepatch
+    fi
+
+    if [ "$WARN_FIXEDPATHS" == "1" ]; then
+        fixedpaths=$(strings - "$file" | grep /var/jb || true)
+    fi
+
+    if [ -n "$fixedpaths" ]; then
+        $ECHO "=> $fpath\npatch...resign...~ok.\n*****fixed-paths-warnning*****\n$fixedpaths\n*******************************\n"
+    else
+        $ECHO "=> $fpath\npatch...resign...~ok."
+    fi
+}
+
+files_list="$TEMPDIR_OLD/._files_list"
+"$FIND" "$TEMPDIR_NEW" -type f -size +0c ! -path "*/var/mobile/Library/pkgmirror/*" "${exclude_files[@]}" > "$files_list"
+
+FILES=()
+FTYPES=()
+mapfile -t FILES < "$files_list"
+if [ "${#FILES[@]}" -gt 0 ]; then
+    mapfile -t FTYPES < <(file -b -f "$files_list")
+    if [ "${#FTYPES[@]}" -ne "${#FILES[@]}" ]; then
+        FTYPES=()
+        for file in "${FILES[@]}"; do
+            FTYPES+=("$(file -b "$file")")
+        done
+    fi
+fi
+
+pids=()
+POOL_FAILED=0
+for i in "${!FILES[@]}"; do
+    file="${FILES[$i]}"
+    ftype="${FTYPES[$i]}"
+    LOG "$file"
+    fname="${file##*/}"
+    fpath="${file#"$TEMPDIR_NEW"}"
+    fdir="${fpath%/*}"
+    [ -z "$fdir" ] && fdir="/"
+
+    if [[ "$ftype" == *Mach-O* ]]; then
+        wait_for_slot pids
+        patch_rootless_macho "$file" "$fpath" "$ftype" "${3:-}" &
+        pids+=($!)
+    else
+        case "$fname" in
+            preinst|prerm|postinst|postrm|extrainst_)
+                $SED -i \
+                    -e 's|iphoneos-arm64|iphoneos-arm64e|g' \
+                    -e 's|/var/jb/|/-var/jb/-|g' \
+                    -e 's|/var/jb|/-var/jb-|g' \
+                    -e 's| /Applications/| /rootfs/Applications/|g' \
+                    -e 's| /Library/| /rootfs/Library/|g' \
+                    -e 's| /private/| /rootfs/private/|g' \
+                    -e 's| /System/| /rootfs/System/|g' \
+                    -e 's| /sbin/| /rootfs/sbin/|g' \
+                    -e 's| /bin/| /rootfs/bin/|g' \
+                    -e 's| /etc/| /rootfs/etc/|g' \
+                    -e 's| /lib/| /rootfs/lib/|g' \
+                    -e 's| /usr/| /rootfs/usr/|g' \
+                    -e 's| /var/| /rootfs/var/|g' \
+                    -e 's|DIR="/Library/|DIR="/rootfs/Library/|g' \
+                    -e '1s|^#!\s*/rootfs/|#! /|' \
+                    -e 's|/-var/jb/-|/|g' \
+                    -e 's|/-var/jb-|/var/jb|g' \
+                    "$file"
+                ;;
+        esac
+
+        if [ "${fname##*.}" == "plist" ]; then
+            if [ "$fdir" == "/Library/LaunchDaemons" ]; then
+                plutil -convert xml1 "$file" >/dev/null
+                $SED -i 's|/var/jb/|/|g' "$file"
+            elif [ "$fdir" == "/Library/libSandy" ]; then
+                plutil -convert xml1 "$file" >/dev/null
+                $SED -i \
+                    -e 's|/var/jb/|/-var/jb/-|g' \
+                    -e 's|/var/jb|/-var/jb-|g' \
+                    -e 's|>/<|>/rootfs/<|g' \
+                    -e 's|>/Applications/|>/rootfs/Applications/|g' \
+                    -e 's|>/Library/|>/rootfs/Library/|g' \
+                    -e 's|>/private/|>/rootfs/private/|g' \
+                    -e 's|>/System/|>/rootfs/System/|g' \
+                    -e 's|>/sbin/|>/rootfs/sbin/|g' \
+                    -e 's|>/bin/|>/rootfs/bin/|g' \
+                    -e 's|>/etc/|>/rootfs/etc/|g' \
+                    -e 's|>/lib/|>/rootfs/lib/|g' \
+                    -e 's|>/usr/|>/rootfs/usr/|g' \
+                    -e 's|>/var/|>/rootfs/var/|g' \
+                    -e 's|/-var/jb/-|/|g' \
+                    -e 's|/-var/jb-|/var/jb|g' \
+                    "$file"
+            fi
+        fi
+
+        if [ "$WARN_FIXEDPATHS" == "1" ]; then
+            fixedpaths=$(strings - "$file" | grep /var/jb || true)
+            if [ -n "$fixedpaths" ]; then
+                $ECHO "=> $fpath"
+                $ECHO "*****fixed-paths-warnning*****\n$fixedpaths\n*******************************\n"
+            fi
+        fi
+    fi
+done
+
+wait_all_workers pids
+if [ "$POOL_FAILED" -ne 0 ]; then
+    cleanup_temps
+    exit 1
+fi
+
+if [ -n "$3" ]; then
+    cp "$TEMPDIR_NEW"/DEBIAN/*.roothidepatch "$TEMPDIR_NEW"/var/mobile/Library/pkgmirror/DEBIAN."$DEB_PACKAGE"/ >/dev/null 2>&1 || true
+    chown -R 501:501 "$TEMPDIR_NEW"/var/mobile/Library/pkgmirror/
+    chmod -R 0755 "$TEMPDIR_NEW"/var/mobile/Library/pkgmirror/
+fi
+
+$SED -i \
+    -e '/^$/d' \
+    -e 's|iphoneos-arm64|iphoneos-arm64e|g' \
+    -e '/^Conflicts: /s/roothide/r-o-o-t-l-e-s-s-/g' \
+    "$TEMPDIR_NEW"/DEBIAN/control
+
+PreDepends=""
+if [ "$3" == "AutoPatches" ]; then
+    PreDepends="rootless-compat(>= 0.9)"
+elif [ "$3" == "DynamicPatches" ]; then
+    $SED -i "/^Version\:/d" "$TEMPDIR_NEW"/DEBIAN/control
+    echo "Version: $DEB_VERSION~roothide" >> "$TEMPDIR_NEW"/DEBIAN/control
+    PreDepends="patches-$DEB_PACKAGE(= $DEB_VERSION~roothide)"
+fi
+
+if [ -n "$PreDepends" ]; then
+    if grep -q '^Pre-Depends:' "$TEMPDIR_NEW"/DEBIAN/control; then
+        $SED -i "s/^Pre-Depends\:/Pre-Depends: $PreDepends,/" "$TEMPDIR_NEW"/DEBIAN/control
+    else
+        echo "Pre-Depends: $PreDepends" >> "$TEMPDIR_NEW"/DEBIAN/control
+    fi
+fi
+
+"$FIND" "$TEMPDIR_NEW" -name ".DS_Store" -delete
+repack_deb "$TEMPDIR_NEW" "$OUTPUT_PATH"
+chown 501:501 "$OUTPUT_PATH"
+
+### Real script end
+
+$ECHO "\nfinished. cleaning up..."
+
+if [ "$IS_MACOS" -eq 0 ]; then
+    cleanup_temps
+    rm -f "$1"
+fi

@@ -1,6 +1,11 @@
 # Per-slice LC_RPATH deduplication. Requires binary-safe awk and LC_ALL=C.
-# Usage: LC_ALL=C awk -v input=FILE [-v check=1] -f rpath_dedup.awk
-# Repair writes the complete result to stdout; the caller replaces its copy.
+# Usage:
+#   LC_ALL=C awk -v input=FILE [-v check=1] [-v out=FILE] -f rpath_dedup.awk
+# Modes:
+#   default (no check, no out): writes the complete result to stdout (exit 0).
+#   check=1: exits 2 if duplicates were found, 0 if clean, 1 on error.
+#   out=FILE (or RH_RPATH_OUTPUT): if clean, writes nothing and exits 0;
+#                                  if duplicates were removed, writes result to out and exits 2.
 function fail(reason) {
     print "rpath_dedup: " reason > "/dev/stderr"
     failed=1
@@ -72,6 +77,7 @@ BEGIN {
     RS="a^"
     if(input=="") input=ENVIRON["RH_RPATH_INPUT"]
     if(input=="") fail("missing input path")
+    if(out=="") out=ENVIRON["RH_RPATH_OUTPUT"]
     status=(getline data < input)
     close(input)
     if(status!=1) fail("cannot read input")
@@ -95,6 +101,12 @@ BEGIN {
     } else slice(1,len)
     if(check) exit (removed ? 2 : 0)
     if(length(data)!=len) fail("output length changed unexpectedly")
+    if(out!="") {
+        if(!removed) exit 0
+        printf "%s",data > out
+        if(close(out)!=0) fail("cannot write output")
+        exit 2
+    }
     printf "%s",data
     exit 0
 }

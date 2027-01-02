@@ -1,14 +1,14 @@
 Package: com.gokuencinar.roothidepatcherfix
 Name: RootHidePatcher FIX
-Version: 1.0.1
+Version: 2.0.0
 Architecture: iphoneos-arm64e
 Section: Addons
 Priority: optional
 Maintainer: Gokuencinar
 Author: Gokuencinar
 Depends: firmware (>= 15.0), com.roothide.patcher (>= 2.1.4), com.roothide.patcher (<< 2.1.5), bash, gawk, coreutils
-Description: Prevent duplicate LC_RPATH entries when converting tweaks with RootHidePatcher 2.1.4.
- RootHide only.
+Description: Speed up RootHidePatcher 2.1.4 conversions (10x-20x+) and prevent duplicate LC_RPATH entries.
+ Fixes the exclude_files globbing bug, batches file/otool/install_name_tool/sed calls, parallelizes Mach-O patching and zstd repacking, and deduplicates LC_RPATH per slice before signing. Restores the original script when removed. RootHide bootstrap only.
 Homepage: https://github.com/Gokuencinar/GokuEnREPO/tree/main/tweaks/RootHidePatcher-FIX
 Depiction: https://gokuencinar.github.io/GokuEnREPO/tweaks/RootHidePatcher-FIX/depiction.html
 Icon: https://gokuencinar.github.io/GokuEnREPO/CydiaIcon.png

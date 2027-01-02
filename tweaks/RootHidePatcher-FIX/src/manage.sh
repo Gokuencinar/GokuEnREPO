@@ -1,13 +1,23 @@
 #!/bin/bash
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
-DATA=/usr/libexec/roothidepatcherfix
-STATE=/var/lib/roothidepatcherfix
-APP=/Applications/Patcher.app
-HELPER_LINK=../../usr/libexec/roothidepatcherfix/rpath_dedup.awk
+DATA="${RH_FIX_DATA:-/usr/libexec/roothidepatcherfix}"
+STATE="${RH_FIX_STATE:-/var/lib/roothidepatcherfix}"
+APP="${RH_FIX_APP:-/Applications/Patcher.app}"
+HELPER_LINK="${RH_FIX_HELPER_LINK:-../../usr/libexec/roothidepatcherfix/rpath_dedup.awk}"
 . "$DATA/manifest"
 hash() { sha256sum "$1" | cut -d ' ' -f1; }
 message() { printf 'RootHidePatcher FIX: %s\n' "$*"; }
+is_known_previous() {
+    local h="$1"
+    [ -n "$h" ] || return 1
+    if [ -n "${PREV_SHA256:-}" ] && [ "$h" = "$PREV_SHA256" ]; then
+        return 0
+    fi
+    local previous
+    previous=$(cat "$STATE/installed.sha256" 2>/dev/null || true)
+    [ -n "$previous" ] && [ "$h" = "$previous" ]
+}
 case "${1:-}" in
 apply)
     if [ ! -f "$APP/patch.sh" ]; then
@@ -16,8 +26,7 @@ apply)
     fi
     current=$(hash "$APP/patch.sh")
     if [ "$current" != "$BASE_SHA256" ] && [ "$current" != "$FIXED_SHA256" ]; then
-        previous=$(cat "$STATE/installed.sha256" 2>/dev/null || true)
-        if [ -z "$previous" ] || [ "$current" != "$previous" ] || [ ! -f "$STATE/patch.sh.original" ] || [ "$(hash "$STATE/patch.sh.original")" != "$BASE_SHA256" ]; then
+        if ! is_known_previous "$current" || [ ! -f "$STATE/patch.sh.original" ] || [ "$(hash "$STATE/patch.sh.original")" != "$BASE_SHA256" ]; then
             message 'Unrecognized patch.sh; preserved without changes.'
             if [ "${2:-}" = triggered ]; then
                 mkdir -p "$STATE"
@@ -46,20 +55,26 @@ apply)
         message 'Original backup checksum differs; no files changed.'
         exit 1
     fi
+    if [ ! -r "$DATA/patch.sh.opt" ] || [ "$(hash "$DATA/patch.sh.opt")" != "$FIXED_SHA256" ]; then
+        message 'Packaged script checksum differs; no files changed.'
+        exit 1
+    fi
+    if [ ! -r "$DATA/rpath_dedup.awk" ] || [ "$(hash "$DATA/rpath_dedup.awk")" != "$HELPER_SHA256" ]; then
+        message 'Helper checksum differs; no files changed.'
+        exit 1
+    fi
     temporary=$(mktemp "$APP/.patch.sh.fix.XXXXXX")
     trap 'rm -f "$temporary"' EXIT
-    RH_FIX_FUNCTIONS="$DATA/functions.sh" LC_ALL=C awk -f "$DATA/insert.awk" "$STATE/patch.sh.original" > "$temporary"
+    cp "$DATA/patch.sh.opt" "$temporary"
     /bin/bash -n "$temporary"
     if [ "$(hash "$temporary")" != "$FIXED_SHA256" ]; then
         message 'Generated script checksum differs; no files changed.'
         exit 1
     fi
-    if [ "$(hash "$DATA/rpath_dedup.awk")" != "$HELPER_SHA256" ]; then
-        message 'Helper checksum differs; no files changed.'
-        exit 1
-    fi
     chmod 755 "$temporary"
-    chown root:wheel "$temporary"
+    if [ "$(id -u)" -eq 0 ]; then
+        chown root:wheel "$temporary" 2>/dev/null || chown 0:0 "$temporary"
+    fi
     if [ ! -L "$APP/rpath_dedup.awk" ]; then
         ln -s "$HELPER_LINK" "$APP/rpath_dedup.awk"
     fi
@@ -67,12 +82,11 @@ apply)
     trap - EXIT
     printf '%s\n' "$FIXED_SHA256" > "$STATE/installed.sha256"
     printf 'active\n' > "$STATE/status"
-    message 'Active. Final LC_RPATH entries are deduplicated before signing.'
+    message 'Active. Fast converter (exclude_files fix, parallel Mach-O, LC_RPATH dedup) enabled.'
     ;;
 restore)
     current=$(hash "$APP/patch.sh" 2>/dev/null || true)
-    previous=$(cat "$STATE/installed.sha256" 2>/dev/null || true)
-    if [ -n "$current" ] && { [ "$current" = "$FIXED_SHA256" ] || { [ -n "$previous" ] && [ "$current" = "$previous" ]; }; }; then
+    if [ -n "$current" ] && { [ "$current" = "$FIXED_SHA256" ] || is_known_previous "$current"; }; then
         if [ ! -f "$STATE/patch.sh.original" ] || [ "$(hash "$STATE/patch.sh.original")" != "$BASE_SHA256" ]; then
             message 'Original backup unavailable; removal stopped to preserve the working script.'
             exit 1
@@ -85,7 +99,6 @@ restore)
         message 'Original patch.sh restored.'
     elif [ -n "$current" ] && [ "$current" != "$BASE_SHA256" ]; then
         message 'Patcher changed since installation; its script was preserved.'
-        # Preserve a standalone helper when a custom script still uses ours.
         if grep -q 'dedup_rpaths' "$APP/patch.sh" && [ -L "$APP/rpath_dedup.awk" ] && [ "$(readlink "$APP/rpath_dedup.awk")" = "$HELPER_LINK" ]; then
             temporary=$(mktemp "$APP/.rpath_dedup.saved.XXXXXX")
             cp "$DATA/rpath_dedup.awk" "$temporary"
